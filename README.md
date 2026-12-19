@@ -11,7 +11,9 @@ Download the archive for your system, unpack it, and in a Shell:
     CD <unpacked drawer>
     Execute Install
 
-The class goes to `SYS:Classes/Zune/Guigfx.mcc`. A class that was there before is kept as `Guigfx.mcc.old` (the first time) or `Guigfx.mcc.previous`, and `Execute Uninstall` puts it back. Programs that are already running keep the class they opened until they quit; after a restart every program uses the new one.
+Close applications using the class before running the installer. Keep the unpacked package and the installation record in `SYS:Classes/Zune/Guigfx-20.0-r2`. Run `Execute Uninstall` from the r2 package to restore the previous class or remove a fresh install. A changed class or inconsistent backup stops removal.
+
+Installing over r1 preserves r1 as the previous class. The class binaries are identical. Use only the r2 scripts while r2 is installed. Old `.old` and `.previous` files stay untouched. See the [package instructions](packaging/ReadMe.in) for recovery.
 
 `Demo/Guigfx-Demo FILE <picture>` shows a picture in a window that can be resized.
 
@@ -25,16 +27,18 @@ Programs of our own that only need a scaled picture can use zunekit directly (`z
 
 ## Building
 
-Cross compilers for x86_64 AROS and an SDK for each ABI are needed. Copy `local.env.example` to `local.env` and set the paths, then:
+Python 3, cross compilers for x86_64 AROS and an SDK for each ABI are needed. Copy `local.env.example` to `local.env` and set the paths, then:
 
     scripts/build.sh v1        # build/v1: Guigfx.mcc, Guigfx-Demo, guigfxtest, ggtool
     scripts/build.sh v11
     scripts/package.sh v1      # dist/v1/Guigfx-mcc-<version>-r<N>-aros-x86_64-abiv1-pc.zip
     scripts/package.sh v11
-    scripts/package.sh source
+    scripts/package.sh source  # in a Git checkout only
 
 The same sources give the same binaries. Host tests of the size arithmetic:
 
+    mkdir -p build/host
+    python3 tests/host/installer.py
     cc -std=gnu99 -Wall -Wextra -Werror -Isrc -o build/host/gg-test tests/host/guigfx_core_test.c src/guigfx_core.c && build/host/gg-test
 
 `tests/guest/guigfxtest` runs inside AROS against whichever Guigfx.mcc is installed; see the comment at its top for the checks and `tests/data` for the pictures.

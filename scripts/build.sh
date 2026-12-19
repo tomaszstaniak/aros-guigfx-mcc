@@ -32,5 +32,14 @@ done
 $CC --sysroot=$SDK -nostartfiles -nostdlib -o "$B/Guigfx.mcc" $objs -lamiga -lgcc
 $CC $CF -o "$B/Guigfx-Demo" "$R/examples/guigfx-demo.c" -lmui
 $CC $CF -o "$B/guigfxtest" "$R/tests/guest/guigfxtest.c" -lmui
-$CC $CF -o "$B/ggtool" "$R/tools/ggtool.c"
+# Bind the installer to the exact class for this ABI.
+python3 - "$B/Guigfx.mcc" > "$B/obj/payload.h" <<'PY'
+import pathlib, sys
+data = pathlib.Path(sys.argv[1]).read_bytes()
+print("static const unsigned char payload[] = {")
+for n in range(0, len(data), 24):
+    print(",".join(map(str, data[n:n+24])) + ",")
+print("};")
+PY
+$CC $CF -I"$B/obj" -o "$B/ggtool" "$R/tools/ggtool.c"
 ls -l "$B/Guigfx.mcc" "$B/Guigfx-Demo" "$B/guigfxtest" "$B/ggtool"

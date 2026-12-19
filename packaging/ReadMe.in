@@ -15,10 +15,16 @@ Install
   Unpack the archive, then in a Shell:
     CD <the unpacked drawer>
     Execute Install
-  The class goes to SYS:Classes/Zune/Guigfx.mcc. The class that was there
-  before is kept as Guigfx.mcc.old (the first time) or Guigfx.mcc.previous.
-  Programs that are running keep the class they opened until they quit; after
-  a restart of AROS every program uses the new one.
+  The class goes to SYS:Classes/Zune/Guigfx.mcc. Close applications using
+  the class first. Keep the unpacked package for removal.
+  Guigfx-20.0-r2 in the same drawer holds the installation record and any
+  previous class. Keep this drawer intact. Legacy .old and .previous files
+  stay untouched. An installation over r1 saves r1, even though its class
+  is identical. Use only the r2 scripts while r2 is installed.
+  If installation is interrupted, keep the record drawer. Check original
+  against original.check before restoring it. Do not delete pending or
+  overwrite an existing class until you have identified both files.
+  Restart applications or AROS to load the new class.
 
 Remove
     CD <the unpacked drawer>
