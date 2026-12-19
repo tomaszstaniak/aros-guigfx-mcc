@@ -1,0 +1,51 @@
+Guigfx.mcc @VERSION@ for @TARGET@
+
+Guigfx.mcc is a Zune (MUI) class that shows a picture in a program's window
+and scales it to the space it gets. Programs written for Guigfx.mcc 19 by
+Matthias Bethke (1999-2000) use this one without being rebuilt: the class
+keeps the attributes, values and structures of Guigfx_mcc.h.
+
+This is a new implementation, not the original source. It reads pictures
+through the datatypes of the system and scales them itself, so it does not
+need guigfx.library or render.library, and it does not have the 64-bit
+problems of guigfx.library 20.1 with palette pictures. Only a program that
+hands it a guigfx.library picture (MUIA_Guigfx_Picture) needs guigfx.library.
+
+Install
+  Unpack the archive, then in a Shell:
+    CD <the unpacked drawer>
+    Execute Install
+  The class goes to SYS:Classes/Zune/Guigfx.mcc. The class that was there
+  before is kept as Guigfx.mcc.old (the first time) or Guigfx.mcc.previous.
+  Programs that are running keep the class they opened until they quit; after
+  a restart of AROS every program uses the new one.
+
+Remove
+    CD <the unpacked drawer>
+    Execute Uninstall
+  This puts back the class that was there before, if any.
+
+Try it
+    Demo/Guigfx-Demo FILE <picture> [QUALITY 0-3] [STRETCH] [KEY 0xRRGGBB]
+
+What it does differently from Guigfx.mcc 19
+  - Scaling is its own: Quality Low draws the nearest pixel, Medium, High and
+    Best average when shrinking and blend when enlarging. No dithering for
+    screens of up to 256 colours.
+  - Transparency draws a picture's alpha channel smoothly, not as a 1-bit mask.
+  - MUIA_Guigfx_ShowRect: the object takes the size of the part shown, and
+    reading the attribute back gives the struct Rect32 that was set.
+  - MUIA_Guigfx_Picture: reading it for a picture that came from a file, a
+    bitmap or an image makes a guigfx.library picture when that library is
+    installed; a new picture from those sources sends no notification of it.
+  - ILBM pictures with a mask plane (masking 1) show without the mask: the
+    ilbm.datatype of AROS does not pass the plane on. The original class has
+    the same limit. A transparent pen (masking 2) works.
+  - Some programs (iGame among them) check for guigfx.library and
+    render.library themselves before they use the class.
+
+Developer files: Developer/include/mui/Guigfx_mcc.h and docs/api.md in the
+source archive @SOURCE@.
+
+Licence: MIT, see LICENSE. The class uses zunekit (MIT).
+Source: @SOURCEURL@

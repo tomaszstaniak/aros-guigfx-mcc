@@ -1,0 +1,64 @@
+; Install or update Guigfx.mcc:   Execute Install
+; Start it from the unpacked drawer. Nothing is written before the checks pass.
+; The class found at the first installation is kept as
+; SYS:Classes/Zune/Guigfx.mcc.old and is never replaced; a class that a
+; later update replaces is kept as Guigfx.mcc.previous. Uninstall puts
+; the newest of them back.
+FailAt 21
+IF NOT EXISTS Classes/Zune/Guigfx.mcc
+  Echo "Change to the unpacked drawer first (CD), then: Execute Install"
+  Quit 20
+EndIF
+IF NOT EXISTS LIBS:@ABILIB@
+  Echo "This package is for @TARGET@."
+  Echo "It does not run on this system. Nothing was changed."
+  Quit 20
+EndIF
+Protect Tools/ggtool ADD e
+Tools/ggtool
+IF WARN
+  Echo "The programs of this package do not run on this system."
+  Echo "It is for @TARGET@. Nothing was changed."
+  Quit 20
+EndIF
+IF NOT EXISTS SYS:Classes/Zune
+  Echo "SYS:Classes/Zune is missing. Nothing was changed."
+  Quit 20
+EndIF
+
+Set GGCLASS SYS:Classes/Zune/Guigfx.mcc
+Set GGBACK none
+IF EXISTS $GGCLASS
+  Tools/ggtool SAME Classes/Zune/Guigfx.mcc $GGCLASS
+  IF NOT WARN
+    Echo "Guigfx.mcc @VERSION@ is already installed. Nothing was changed."
+    Quit 0
+  EndIF
+  ; The first class found stays as .old; later ones become .previous
+  Set GGBACK old
+  IF EXISTS $GGCLASS.old
+    Set GGBACK previous
+  EndIF
+  Copy $GGCLASS $GGCLASS.$GGBACK CLONE QUIET
+  Tools/ggtool SAME $GGCLASS $GGCLASS.$GGBACK
+  IF WARN
+    Echo "Cannot save $GGCLASS as $GGCLASS.$GGBACK"
+    Echo "Nothing was changed."
+    Quit 20
+  EndIF
+  Echo "The class that was installed is kept as $GGCLASS.$GGBACK"
+EndIF
+
+Copy Classes/Zune/Guigfx.mcc SYS:Classes/Zune CLONE QUIET
+Tools/ggtool SAME Classes/Zune/Guigfx.mcc $GGCLASS
+IF WARN
+  Echo "Copying Guigfx.mcc to SYS:Classes/Zune failed."
+  IF EXISTS $GGCLASS.$GGBACK
+    Copy $GGCLASS.$GGBACK $GGCLASS CLONE QUIET
+    Echo "The class that was there is back."
+  EndIF
+  Quit 20
+EndIF
+Version $GGCLASS
+Echo "Done. Programs that are running keep the Guigfx.mcc they opened until"
+Echo "they quit; after a restart of AROS every program uses the new one."

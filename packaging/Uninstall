@@ -1,0 +1,43 @@
+; Remove Guigfx.mcc @VERSION@:   Execute Uninstall
+; Puts back the class it replaced (Guigfx.mcc.previous, or else
+; Guigfx.mcc.old); without one, the class is removed. A class that is not
+; this one is left alone.
+FailAt 21
+IF NOT EXISTS Tools/ggtool
+  Echo "Change to the unpacked drawer first (CD), then: Execute Uninstall"
+  Quit 20
+EndIF
+Protect Tools/ggtool ADD e
+Set GGCLASS SYS:Classes/Zune/Guigfx.mcc
+IF NOT EXISTS $GGCLASS
+  Echo "No Guigfx.mcc is installed. Nothing was changed."
+  Quit 0
+EndIF
+Tools/ggtool OURS $GGCLASS
+IF WARN
+  Echo "The installed Guigfx.mcc is not this one. Nothing was changed."
+  Quit 5
+EndIF
+Set GGBACK none
+IF EXISTS $GGCLASS.old
+  Set GGBACK old
+EndIF
+IF EXISTS $GGCLASS.previous
+  Set GGBACK previous
+EndIF
+IF $GGBACK EQ none
+  Delete $GGCLASS QUIET
+  Echo "Guigfx.mcc removed."
+Else
+  Copy $GGCLASS.$GGBACK $GGCLASS CLONE QUIET
+  Tools/ggtool SAME $GGCLASS.$GGBACK $GGCLASS
+  IF WARN
+    Echo "Cannot put back $GGCLASS.$GGBACK. The class was not changed."
+    Quit 20
+  EndIF
+  Delete $GGCLASS.$GGBACK QUIET
+  Echo "The class that was there before is back:"
+  Version $GGCLASS
+EndIF
+Echo "Programs that are running keep the class they opened until they quit;"
+Echo "after a restart of AROS every program uses the one now installed."
